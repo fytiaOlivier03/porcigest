@@ -2,14 +2,14 @@
 @section('titre', 'Tableau de bord')
 @section('contenu')
 @php $ar = fn ($v) => number_format($v, 0, ',', ' ').' Ar'; @endphp
-<div class="page-header">
-    <div>
+<section class="dashboard-hero dashboard-panel" aria-labelledby="dashboard-title">
+    <div class="dashboard-hero-content">
         <p class="page-eyebrow">{{ auth()->user()->exploitation->nom }}</p>
-        <h1>Tableau de bord</h1>
-        <p class="page-description">Une vue d’ensemble de l’activité et des indicateurs de votre exploitation.</p>
+        <h1 id="dashboard-title">Tableau de bord</h1>
+        <p class="dashboard-hero-description">Une vue d’ensemble de l’activité et des indicateurs de votre exploitation.</p>
     </div>
-    <span class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium capitalize text-slate-600 shadow-sm">{{ now()->translatedFormat('l d F Y') }}</span>
-</div>
+    <time class="dashboard-hero-date" datetime="{{ now()->toDateString() }}">{{ now()->translatedFormat('l d F Y') }}</time>
+</section>
 
 <div class="metrics-grid dashboard-metrics dashboard-stagger">
     <article class="metric-card">
