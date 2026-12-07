@@ -11,7 +11,7 @@
     <span class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium capitalize text-slate-600 shadow-sm">{{ now()->translatedFormat('l d F Y') }}</span>
 </div>
 
-<div class="metrics-grid">
+<div class="metrics-grid dashboard-metrics dashboard-stagger">
     <article class="metric-card">
         <div class="metric-label">Campagnes actives</div>
         <div class="metric-value">{{ $stats['campagnes_actives'] }}</div>
@@ -35,20 +35,44 @@
 </div>
 
 @can('voir-finances')
-<div class="metrics-grid metrics-grid-finance">
-    <article class="metric-card">
-        <div class="metric-label">Dépenses</div>
-        <div class="metric-value">{{ $ar($stats['depenses']) }}</div>
-    </article>
-    <article class="metric-card">
-        <div class="metric-label">Recettes</div>
-        <div class="metric-value">{{ $ar($stats['recettes']) }}</div>
-    </article>
-    <article class="metric-card">
-        <div class="metric-label">Marge simplifiée</div>
-        <div class="metric-value {{ $stats['marge'] < 0 ? 'crit' : '' }}">{{ $ar($stats['marge']) }}</div>
-    </article>
-</div>
+@php $financeMaximum = max((float) $stats['depenses'], (float) $stats['recettes'], 1); @endphp
+<section class="panel dashboard-panel mb-6" aria-labelledby="dashboard-finances">
+    <div class="panel-header">
+        <div>
+            <p class="page-eyebrow mb-1">Analyse financière</p>
+            <h2 id="dashboard-finances">Recettes et dépenses</h2>
+            <p class="mb-0 mt-1 text-sm text-slate-500">Comparaison des montants cumulés enregistrés.</p>
+        </div>
+        <a class="text-sm font-semibold" href="{{ route('finance.index') }}">Ouvrir les finances <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="finance-overview">
+        <div class="finance-chart">
+            <div class="finance-chart-row">
+                <div class="finance-chart-label">
+                    <span><span class="chart-key chart-key-expense" aria-hidden="true"></span>Dépenses</span>
+                    <strong>{{ $ar($stats['depenses']) }}</strong>
+                </div>
+                <div class="chart-track" role="meter" aria-label="Dépenses cumulées" aria-valuemin="0" aria-valuemax="{{ $financeMaximum }}" aria-valuenow="{{ $stats['depenses'] }}" aria-valuetext="{{ $ar($stats['depenses']) }}">
+                    <span class="chart-bar chart-bar-expense" style="width: {{ number_format(min(100, (float) $stats['depenses'] / $financeMaximum * 100), 2, '.', '') }}%"></span>
+                </div>
+            </div>
+            <div class="finance-chart-row">
+                <div class="finance-chart-label">
+                    <span><span class="chart-key chart-key-income" aria-hidden="true"></span>Recettes</span>
+                    <strong>{{ $ar($stats['recettes']) }}</strong>
+                </div>
+                <div class="chart-track" role="meter" aria-label="Recettes cumulées" aria-valuemin="0" aria-valuemax="{{ $financeMaximum }}" aria-valuenow="{{ $stats['recettes'] }}" aria-valuetext="{{ $ar($stats['recettes']) }}">
+                    <span class="chart-bar chart-bar-income" style="width: {{ number_format(min(100, (float) $stats['recettes'] / $financeMaximum * 100), 2, '.', '') }}%"></span>
+                </div>
+            </div>
+        </div>
+        <div class="finance-margin {{ $stats['marge'] < 0 ? 'finance-margin-negative' : '' }}">
+            <span class="metric-label">Marge simplifiée</span>
+            <strong>{{ $ar($stats['marge']) }}</strong>
+            <span class="text-xs text-slate-500">Recettes − dépenses</span>
+        </div>
+    </div>
+</section>
 @endcan
 
 @if ($stats['alertes']['stocks'] || $stats['alertes']['mortalite'])
@@ -67,35 +91,47 @@
 </section>
 @endif
 
-<div class="grid gap-6 xl:grid-cols-2">
-    <section class="panel" aria-labelledby="dashboard-stocks">
+<div class="dashboard-grid">
+    <section class="panel dashboard-panel" aria-labelledby="dashboard-stocks">
         <div class="panel-header">
             <div>
                 <h2 id="dashboard-stocks">État des stocks</h2>
-                <p class="mb-0 mt-1 text-sm text-slate-500">Disponibilités et seuils minimums.</p>
+                <p class="mb-0 mt-1 text-sm text-slate-500">Niveau actuel comparé au seuil minimum.</p>
             </div>
             <a class="text-sm font-semibold" href="{{ route('intrants.index') }}">Voir les stocks <span aria-hidden="true">→</span></a>
         </div>
-        <div class="table-wrap">
-            <table>
-                <thead><tr><th>Intrant</th><th>Disponible</th><th>Seuil</th><th>État</th></tr></thead>
-                <tbody>
-                @forelse ($stats['stocks'] as $s)
-                    <tr>
-                        <td class="font-semibold text-slate-900">{{ $s['nom'] }}</td>
-                        <td>{{ $s['quantite'] }} {{ $s['unite'] }}</td>
-                        <td>{{ $s['seuil'] }}</td>
-                        <td>@if ($s['critique']) <span class="status-critical">Critique</span> @else <span class="status-ok">OK</span> @endif</td>
-                    </tr>
-                @empty
-                    <tr><td colspan="4" class="table-empty">Aucun intrant à afficher.</td></tr>
-                @endforelse
-                </tbody>
-            </table>
+        <div class="stock-chart">
+            <div class="stock-chart-legend">
+                <span><i class="stock-legend-level" aria-hidden="true"></i>Niveau actuel</span>
+                <span><i class="stock-legend-threshold" aria-hidden="true"></i>Seuil minimum</span>
+            </div>
+            @forelse ($stats['stocks'] as $s)
+                @php
+                    $stockMaximum = max((float) $s['quantite'], (float) $s['seuil'], 1);
+                    $stockWidth = min(100, max(0, (float) $s['quantite'] / $stockMaximum * 100));
+                    $thresholdPosition = min(100, max(0, (float) $s['seuil'] / $stockMaximum * 100));
+                @endphp
+                <div class="stock-chart-row">
+                    <div class="stock-chart-heading">
+                        <strong>{{ $s['nom'] }}</strong>
+                        @if ($s['critique']) <span class="status-critical">Critique</span> @endif
+                    </div>
+                    <div class="stock-chart-values">
+                        <span>{{ $s['quantite'] }} <span class="text-slate-500">{{ $s['unite'] }}</span></span>
+                        <span class="text-slate-500">Seuil : {{ $s['seuil'] }} {{ $s['unite'] }}</span>
+                    </div>
+                    <div class="stock-chart-track" role="meter" aria-label="{{ $s['nom'] }}" aria-valuemin="0" aria-valuemax="{{ $stockMaximum }}" aria-valuenow="{{ $s['quantite'] }}" aria-valuetext="{{ $s['quantite'] }} {{ $s['unite'] }} disponibles, seuil minimum {{ $s['seuil'] }} {{ $s['unite'] }}">
+                        <span class="stock-chart-bar {{ $s['critique'] ? 'stock-chart-bar-critical' : '' }}" style="width: {{ number_format($stockWidth, 2, '.', '') }}%"></span>
+                        <span class="stock-chart-threshold" style="left: {{ number_format($thresholdPosition, 2, '.', '') }}%"></span>
+                    </div>
+                </div>
+            @empty
+                <p class="table-empty">Aucun intrant à afficher.</p>
+            @endforelse
         </div>
     </section>
 
-    <section class="panel" aria-labelledby="dashboard-activities">
+    <section class="panel dashboard-panel" aria-labelledby="dashboard-activities">
         <div class="panel-header">
             <div>
                 <h2 id="dashboard-activities">Activités récentes</h2>

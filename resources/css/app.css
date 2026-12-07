@@ -304,12 +304,178 @@
         @apply mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3;
     }
 
-    .metrics-grid-finance {
-        @apply xl:grid-cols-3;
+    .dashboard-metrics {
+        @apply xl:grid-cols-5;
+    }
+
+    .dashboard-grid {
+        @apply grid gap-6 xl:grid-cols-2;
     }
 
     .metric-card {
         @apply relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-900/5;
+        transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .metric-card:hover,
+    .dashboard-panel:hover {
+        transform: translateY(-2px);
+        border-color: #c8dbe0;
+        box-shadow: 0 12px 28px rgb(15 23 42 / 7%);
+    }
+
+    .dashboard-stagger > *,
+    .dashboard-panel {
+        animation: dashboard-enter 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .dashboard-stagger > :nth-child(2) {
+        animation-delay: 60ms;
+    }
+
+    .dashboard-stagger > :nth-child(3) {
+        animation-delay: 120ms;
+    }
+
+    .dashboard-stagger > :nth-child(4) {
+        animation-delay: 180ms;
+    }
+
+    .dashboard-stagger > :nth-child(5) {
+        animation-delay: 240ms;
+    }
+
+    .dashboard-grid > .dashboard-panel:nth-child(2) {
+        animation-delay: 80ms;
+    }
+
+    .finance-overview {
+        @apply grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(12rem,.65fr)] lg:items-center;
+    }
+
+    .finance-chart {
+        @apply grid gap-5;
+    }
+
+    .finance-chart-row {
+        @apply grid gap-2;
+    }
+
+    .finance-chart-label {
+        @apply flex items-center justify-between gap-4 text-sm;
+    }
+
+    .finance-chart-label > span {
+        @apply inline-flex items-center gap-2 font-medium text-slate-600;
+    }
+
+    .finance-chart-label strong {
+        @apply text-sm font-bold text-slate-900;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .chart-key {
+        @apply h-2.5 w-2.5 rounded-full;
+    }
+
+    .chart-key-expense {
+        @apply bg-slate-400;
+    }
+
+    .chart-key-income {
+        @apply bg-brand-500;
+    }
+
+    .chart-track {
+        @apply block h-3 overflow-hidden rounded-full bg-slate-100;
+    }
+
+    .chart-bar {
+        @apply block h-full rounded-full;
+        transform: scaleX(1);
+        transform-origin: left center;
+        animation: chart-fill 850ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .chart-bar-expense {
+        @apply bg-slate-400;
+    }
+
+    .chart-bar-income {
+        @apply bg-brand-500;
+    }
+
+    .finance-margin {
+        @apply flex flex-col gap-1 border-t border-slate-100 pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0;
+    }
+
+    .finance-margin strong {
+        @apply text-2xl font-bold tracking-tight text-brand-900;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .finance-margin-negative strong {
+        @apply text-red-700;
+    }
+
+    .stock-chart {
+        @apply grid gap-5 p-5 sm:p-6;
+    }
+
+    .stock-chart-legend {
+        @apply flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-slate-500;
+    }
+
+    .stock-chart-legend > span {
+        @apply inline-flex items-center gap-2;
+    }
+
+    .stock-legend-level {
+        @apply h-2.5 w-2.5 rounded-full bg-brand-500;
+    }
+
+    .stock-legend-threshold {
+        @apply block h-3 w-0.5 rounded-full bg-slate-700;
+    }
+
+    .stock-chart-row {
+        @apply grid gap-2;
+    }
+
+    .stock-chart-heading {
+        @apply flex items-center justify-between gap-2;
+    }
+
+    .stock-chart-heading strong {
+        @apply min-w-0 truncate text-sm font-semibold text-slate-800;
+    }
+
+    .stock-chart-values {
+        @apply flex justify-between gap-3 text-xs font-medium tabular-nums;
+    }
+
+    .stock-chart-track {
+        @apply relative h-2.5 rounded-full bg-slate-100;
+    }
+
+    .stock-chart-bar {
+        @apply block h-full rounded-full bg-brand-500;
+        transform-origin: left center;
+        animation: chart-fill 850ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .stock-chart-bar-critical {
+        @apply bg-red-500;
+    }
+
+    .stock-chart-threshold {
+        position: absolute;
+        top: -2px;
+        bottom: -2px;
+        width: 2px;
+        border-radius: 2px;
+        background: #334155;
+        transform: translateX(-50%);
     }
 
     .metric-label {
@@ -575,5 +741,50 @@
 
     .panel table {
         min-width: 36rem;
+    }
+}
+
+@keyframes dashboard-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes chart-fill {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .dashboard-stagger > *,
+    .dashboard-panel,
+    .chart-bar,
+    .stock-chart-bar {
+        animation: none;
+    }
+
+    .metric-card,
+    .dashboard-panel {
+        transition: none;
+    }
+
+    .metric-card:hover,
+    .dashboard-panel:hover {
+        transform: none;
     }
 }

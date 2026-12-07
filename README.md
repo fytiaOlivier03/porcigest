@@ -123,7 +123,6 @@ php artisan test                   # tests automatisés
 ### Comptes de démonstration (mot de passe : `password`)
 
 | Exploitation | Rôle | E-mail |
-|---|---|---|
 | Ferme Soamandrakizay (Antsirabe) | admin | admin@soamandrakizay.mg |
 | | responsable | hery@soamandrakizay.mg |
 | | agent | faly@soamandrakizay.mg |
