@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 class AutorisationTest extends TestCase
 {
-    use RefreshDatabase, CreeFermes;
+    use CreeFermes, RefreshDatabase;
 
     public function test_un_agent_ne_peut_pas_creer_de_campagne(): void
     {
@@ -38,6 +38,18 @@ class AutorisationTest extends TestCase
         $this->get(route('dashboard'))->assertRedirect(route('login'));
     }
 
+    public function test_les_pages_authentifiees_ne_sont_pas_mises_en_cache(): void
+    {
+        $f = $this->ferme();
+
+        $response = $this->actingAs($f['agent'])->get(route('dashboard'));
+
+        $response->assertOk()
+            ->assertHeaderContains('Cache-Control', 'private')
+            ->assertHeaderContains('Cache-Control', 'no-store')
+            ->assertHeaderContains('Cache-Control', 'no-cache');
+    }
+
     public function test_connexion_et_deconnexion(): void
     {
         $f = $this->ferme();
@@ -48,5 +60,6 @@ class AutorisationTest extends TestCase
 
         $this->post(route('logout'))->assertRedirect(route('login'));
         $this->assertGuest();
+        $this->get(route('dashboard'))->assertRedirect(route('login'));
     }
 }
