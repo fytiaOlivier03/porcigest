@@ -1,14 +1,62 @@
 @extends('layouts.app')
 @section('titre', 'Connexion')
 @section('contenu')
-<article style="max-width:420px;margin:3rem auto">
-    <h2>Connexion</h2>
-    <form method="post" action="{{ route('login.attempt') }}">
-        @csrf
-        <label>E-mail <input type="email" name="email" value="{{ old('email') }}" required autofocus></label>
-        <label>Mot de passe <input type="password" name="password" required></label>
-        <label><input type="checkbox" name="remember" value="1"> Se souvenir de moi</label>
-        <button>Se connecter</button>
-    </form>
-</article>
+<div class="login-shell">
+    <section class="login-hero">
+        <div class="flex items-center gap-3 text-2xl font-bold">
+            <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10">P</span>
+            PorciGest
+        </div>
+        <div class="relative z-10 max-w-xl">
+            <p class="text-sm font-semibold uppercase tracking-[.2em] text-emerald-100">Gestion porcine</p>
+            <h1 class="mt-4 mb-4 text-5xl leading-tight text-white">Pilotez vos lots avec clarté.</h1>
+            <p class="text-lg leading-8 text-white/70">Suivez les stocks d’aliment, les campagnes, les performances zootechniques et les finances de votre exploitation.</p>
+        </div>
+        <p class="relative z-10 text-sm text-white/55">Plateforme de gestion d’élevage · PorciGest</p>
+    </section>
+
+    <section class="login-main">
+        <div class="w-full max-w-md">
+            <div class="mb-8 lg:hidden">
+                <a class="flex items-center gap-3 text-xl font-bold tracking-tight text-pig-900" href="{{ url('/') }}">
+                    <span class="brand-mark bg-pig-900">
+                        <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9 4 5l5 2.1A9 9 0 0 1 12 6.5c1.1 0 2.1.2 3 .6L20 5l-1.5 5a7.5 7.5 0 0 1 1 3.8 6 6 0 0 1-6 6H10a6 6 0 0 1-6-6A7.5 7.5 0 0 1 5.5 9Z"/><ellipse cx="12" cy="14" rx="3" ry="2"/><path d="M10.8 14v.1m2.4-.1v.1"/></svg>
+                    </span>
+                    PorciGest
+                </a>
+            </div>
+            <div class="mb-7">
+                <p class="page-eyebrow">Espace sécurisé</p>
+                <h1 class="mb-2">Bienvenue</h1>
+                <p class="mb-0">Connectez-vous pour accéder à votre exploitation.</p>
+            </div>
+
+            @if ($errors->any())
+                <div class="ko" role="alert">
+                    @foreach ($errors->all() as $error)<div>{{ $error }}</div>@endforeach
+                </div>
+            @endif
+
+            <div class="login-card">
+                <form method="post" action="{{ route('login.attempt') }}" class="space-y-5">
+                    @csrf
+                    <label class="block">
+                        E-mail
+                        <input type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="email">
+                    </label>
+                    <label class="block">
+                        Mot de passe
+                        <input type="password" name="password" required autocomplete="current-password">
+                    </label>
+                    <label class="!flex items-center gap-2 font-normal">
+                        <input class="mt-0 h-4 w-4" type="checkbox" name="remember" value="1">
+                        Se souvenir de moi
+                    </label>
+                    <button type="submit" class="w-full">Se connecter</button>
+                </form>
+            </div>
+            <p class="mt-6 text-center text-xs text-slate-500">PorciGest · Gestion claire, élevage maîtrisé.</p>
+        </div>
+    </section>
+</div>
 @endsection

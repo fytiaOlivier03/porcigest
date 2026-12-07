@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'django_auth' => [
+        'url' => env('DJANGO_AUTH_URL'),
+        'secret' => env('DJANGO_INTERNAL_API_SECRET'),
+    ],
+
 ];

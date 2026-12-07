@@ -1,6 +1,16 @@
-# PorciGest — Plateforme SaaS de gestion d'un élevage porcin (Laravel)
+# PorciGest — Plateforme SaaS de gestion d'un élevage porcin (Laravel + Django)
 
-Projet individuel — ESMIA, Licence 3 SIO, module Framework PHP / Laravel (2026).
+Projet individuel — ESMIA, Licence 3 SIO (2026).
+
+## Architecture
+
+- **Laravel 13** gère les contrôleurs web/API, les vues, les règles métier existantes et les jetons Sanctum.
+- **Django** possède le modèle d'identité du pilote API (`identity_users`) et ses opérations cryptographiques : hachage des mots de passe, chiffrement réversible des coordonnées et signature HMAC des appels internes.
+- Le contrôleur Laravel délègue la vérification des identifiants à Django via HTTP. Django ne reçoit que des appels signés, horodatés et protégés contre le rejeu.
+
+La migration est progressive : le login de l'API utilise Django, mais le login web et les modèles métier (élevages, stocks, campagnes, etc.) restent actuellement dans Laravel. Le modèle Django référence l'identifiant du compte Laravel existant (`external_id`) afin que Laravel puisse conserver ses autorisations et ses jetons Sanctum. La création des identités Django doit donc être synchronisée avec les comptes Laravel.
+
+Les services Django et Laravel ont des bases séparées. La base Django est SQLite pour le développement local ; le support d'une base Django de production n'est pas encore configuré. Ne déployez pas ce pilote sans l'adapter à un moteur de base de données et un cache partagés.
 
 | Paramètre du sujet | Choix |
 |---|---|
@@ -9,21 +19,53 @@ Projet individuel — ESMIA, Licence 3 SIO, module Framework PHP / Laravel (2026
 | Contrainte métier | **Le stock d'aliment ne doit jamais devenir négatif** lors d'une distribution |
 | Module personnel | **Suivi zootechnique** : pesées, mortalité, taux de mortalité (alerte > 5 %), indice de consommation (IC) |
 
-## 1. Installation (Laravel 12, PHP ≥ 8.2)
+## 1. Installation (Laravel 13, PHP ≥ 8.3, Python ≥ 3.10)
 
-Ce dépôt contient uniquement le code spécifique au projet (« overlay »), à poser sur une installation neuve de Laravel.
+Installer et initialiser l'application Laravel :
 
 ```bash
-composer create-project laravel/laravel porcigest
-cd porcigest
-php artisan install:api          # installe Laravel Sanctum (API + table personal_access_tokens)
-# Copier le contenu de ce dossier PAR-DESSUS le projet (app, bootstrap, database, resources, routes, tests, README.md)
-# Réponds « oui » à l'écrasement de bootstrap/app.php, routes/api.php, routes/web.php, User.php, UserFactory.php, DatabaseSeeder.php, Controller.php
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan install:api
+php artisan migrate --seed
 ```
 
-## 2. Configuration de la base de données (`.env`)
+Installer et démarrer le service Django dans un second terminal :
 
-SQLite est utilisé par défaut. Pour connecter l'application à MySQL :
+```bash
+cd django_service
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r ../requirements.txt
+export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+export FIELD_ENCRYPTION_KEY="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
+export DJANGO_INTERNAL_API_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+python manage.py migrate
+python manage.py test
+python manage.py runserver 127.0.0.1:8001
+```
+
+Configurer les deux variables suivantes dans le `.env` Laravel. `DJANGO_INTERNAL_API_SECRET` doit avoir la même valeur dans l'environnement des deux services :
+
+```dotenv
+DJANGO_AUTH_URL=http://127.0.0.1:8001/api/internal/authenticate
+DJANGO_INTERNAL_API_SECRET=<secret partagé entre Laravel et Django>
+```
+
+`FIELD_ENCRYPTION_KEY` et `DJANGO_SECRET_KEY` doivent rester stables et être conservées hors du dépôt. En production, utiliser un gestionnaire de secrets, une URL HTTPS privée et un cache partagé pour les nonces anti-rejeu.
+
+Pour créer dans Django une identité liée à un compte Laravel existant, relever son ID (par exemple avec `php artisan tinker`), puis lancer dans `django_service` :
+
+```bash
+python manage.py create_identity_user --external-id <ID_LARAVEL> --email <EMAIL> --name <NOM> --phone <TELEPHONE> --role <ROLE>
+```
+
+La commande demande le mot de passe sans l'afficher. Le mot de passe API est haché par Django ; le nom, l'e-mail et le téléphone sont chiffrés dans la base Django. Le compte Laravel correspondant doit exister et être actif. Le flux web Laravel reste inchangé pendant ce pilote.
+
+## 2. Configuration de la base de données Laravel (`.env`)
+
+SQLite est utilisé par Laravel par défaut. Pour connecter la base métier Laravel à MySQL :
 
 1. Démarrer MySQL, puis créer une base et un utilisateur (adapter le mot de passe) :
 
@@ -90,6 +132,7 @@ php artisan test                   # tests automatisés
 | | agent | toky@mandrosoa.mg |
 
 Pour démontrer l'isolation : se connecter avec chaque exploitation et constater que les données sont distinctes.
+Les comptes du seeder Laravel ne sont pas automatiquement copiés dans Django : provisionner une identité Django associée à l'ID Laravel avant d'utiliser `/api/login`.
 
 ## 4. Modèle de données (MCD / diagramme ER)
 
@@ -107,14 +150,14 @@ erDiagram
     CAMPAGNES ||--o{ DEPENSES : engendre
     CAMPAGNES ||--o{ RECETTES : genere
     INTRANTS ||--o{ MOUVEMENTS_STOCK : trace
-    MOUVEMENTS_STOCK ||--o| DISTRIBUTIONS_ALIMENT : justifie
+    MOUVEMENTS_STOCK ||--o{ DISTRIBUTIONS_ALIMENT : justifie
     INTRANTS ||--o{ DISTRIBUTIONS_ALIMENT : consomme
     USERS ||--o{ ACTIVITES : realise
     USERS ||--o{ MOUVEMENTS_STOCK : effectue
     USERS ||--o{ NOTIFICATIONS : recoit
 ```
 
-12 tables métier (exploitations, unites, campagnes, intrants, mouvements_stock, distributions_aliment, activites, productions, depenses, recettes, pesees, mortalites) + users + notifications. Toutes les tables métier portent `exploitation_id`.
+12 tables métier (exploitations, unites, campagnes, intrants, mouvements_stock, distributions_aliment, activites, productions, depenses, recettes, pesees, mortalites) + users + notifications. Toutes les tables métier portent `exploitation_id`. Le pilote Django ajoute `identity_users` dans sa propre base, avec un `external_id` pointant vers l'identifiant `users.id` Laravel.
 
 ## 5. Correspondance avec le cahier des charges
 
@@ -127,7 +170,8 @@ erDiagram
 | Finances, marge = recettes − dépenses | `Depense`, `Recette`, `FinanceService`, `FinanceController` |
 | Tableau de bord + 2 indicateurs calculés | `DashboardService` (taux de mortalité moyen, IC moyen, effectif total) |
 | Recherche / filtres / tri / pagination | `ActiviteController@index` (aussi campagnes, intrants) |
-| Authentification, rôles | `AuthController`, rôles admin / responsable / agent |
+| Login API, cryptographie d'identité | `Api\AuthController` → `DjangoAuthService` → Django `User`; Sanctum émet toujours le jeton API |
+| Login web et gestion actuelle des comptes | Laravel `AuthController`, modèle `User`, rôles admin / responsable / agent |
 | Middleware, Policies, Gates | `EnsureRole` (`role:admin`), `app/Policies/*`, Gates `voir-finances` et `gerer-utilisateurs` |
 | Isolation SaaS | trait `BelongsToExploitation` + `ExploitationScope` (scope global), règles `exists` filtrées (`TenantRequest`) |
 | Service Laravel | `StockService`, `CampagneService`, `FinanceService`, `ZootechnieService`, `DashboardService` |
@@ -138,7 +182,7 @@ erDiagram
 | Jobs / Queues | `GenererRapportCampagne`, listener `NotifierStockCritique` (ShouldQueue) |
 | Cache | `DashboardService::stats()` (10 min, clé par exploitation) |
 | API REST | `routes/api.php`, `Api/*Controller`, `*Resource`, Sanctum |
-| Validation et sécurité | `app/Http/Requests/*`, CSRF (`@csrf`), XSS (`{{ }}`), `$fillable`, throttle login |
+| Validation et sécurité | `app/Http/Requests/*`, CSRF (`@csrf`), XSS (`{{ }}`), `$fillable`, throttle login, signature HMAC interservices |
 | Journalisation | `App\Support\Audit` → `storage/logs/audit.log` |
 | Tests | `tests/Feature/*` |
 | Factories / Seeders | `database/factories/*`, `DatabaseSeeder` |
@@ -153,6 +197,8 @@ erDiagram
 
 **Isolation.** Le scope global ajoute `WHERE exploitation_id = <celle de l'utilisateur>` à toute requête ; une ressource d'une autre exploitation renvoie 404. À la création, `exploitation_id` est affecté par le serveur. Le modèle `User` n'a pas de scope : l'isolation est vérifiée explicitement dans `UserController@toggle`.
 
+**Identités et cryptographie Django (pilote API).** Django utilise le hachage de mots de passe intégré (`PBKDF2` par défaut), Fernet pour les champs réversibles `email`, `name` et `phone`, et un HMAC-SHA256 horodaté avec nonce pour authentifier les appels Laravel → Django. Un index HMAC distinct permet de retrouver un utilisateur sans stocker son e-mail en clair dans la base Django. Les clés sont injectées par variables d'environnement et ne doivent jamais être commitées. Le stockage de coordonnées dans la base Laravel utilisée par le login web n'est pas encore migré/chiffré.
+
 **Notification.** Canal `database` (page « Notifications », toujours disponible, historisée) + `mail` (en développement `MAIL_MAILER=log`). Elle est envoyée par un listener en queue : la distribution n'est pas ralentie.
 
 **Cache.** `DashboardService` met les statistiques en cache par exploitation ; le trait `BelongsToExploitation` appelle `invalider()` à chaque `saved`/`deleted` de n'importe quel modèle métier : le tableau de bord n'est jamais obsolète.
@@ -163,7 +209,7 @@ erDiagram
 
 | Méthode | Route | Description |
 |---|---|---|
-| POST | `/api/login` | retourne un token Sanctum |
+| POST | `/api/login` | délègue la vérification du mot de passe à Django puis retourne un token Sanctum |
 | GET | `/api/intrants`, `/api/intrants/{id}` | consultation (authentifié) |
 | GET | `/api/campagnes`, `/api/campagnes/{id}` | consultation + indicateurs |
 | POST | `/api/distributions` | crée une distribution (201) ; 422 si stock insuffisant ou validation |
@@ -173,3 +219,5 @@ TOKEN=$(curl -s -X POST localhost:8000/api/login -H "Accept: application/json" \
   -d email=faly@soamandrakizay.mg -d password=password | jq -r .token)
 curl -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" localhost:8000/api/intrants
 ```
+
+L'endpoint Django `/api/internal/authenticate` est réservé aux appels internes signés de Laravel ; ne l'exposez pas directement sur Internet.

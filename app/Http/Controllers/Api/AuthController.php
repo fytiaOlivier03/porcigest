@@ -5,18 +5,35 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Models\User;
+use App\Services\DjangoAuthService;
 use App\Support\Audit;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
+use JsonException;
+use LogicException;
+use UnexpectedValueException;
 
 class AuthController extends Controller
 {
-    public function login(LoginRequest $request)
+    public function login(LoginRequest $request, DjangoAuthService $djangoAuth): JsonResponse
     {
-        $user = User::where('email', $request->email)->first();
+        try {
+            $externalId = $djangoAuth->authenticate($request->string('email')->toString(), $request->string('password')->toString());
+        } catch (ConnectionException|RequestException|JsonException|LogicException|UnexpectedValueException $exception) {
+            Audit::warning('Service d’authentification Django indisponible', [
+                'exception' => $exception::class,
+                'ip' => $request->ip(),
+            ]);
 
-        if (! $user || ! $user->actif || ! Hash::check($request->password, $user->password)) {
-            Audit::warning('Échec de connexion API', ['email' => $request->email, 'ip' => $request->ip()]);
+            return response()->json(['message' => 'Service d’authentification indisponible.'], 503);
+        }
+
+        $user = $externalId === null ? null : User::find($externalId);
+
+        if (! $user || ! $user->actif) {
+            Audit::warning('Échec de connexion API', ['ip' => $request->ip()]);
 
             return response()->json(['message' => 'Identifiants invalides.'], 401);
         }
@@ -24,7 +41,7 @@ class AuthController extends Controller
         return response()->json(['token' => $user->createToken('api')->plainTextToken]);
     }
 
-    public function logout(Request $request)
+    public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()->delete();
 
