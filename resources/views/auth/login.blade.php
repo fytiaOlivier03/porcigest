@@ -8,7 +8,7 @@
             PorciGest
         </div>
         <div class="relative z-10 max-w-xl">
-            <p class="text-sm font-semibold uppercase tracking-[.2em] text-emerald-100">Gestion porcine</p>
+            <p class="text-sm font-semibold uppercase tracking-[.2em] text-brand-100">Gestion porcine</p>
             <h1 class="mt-4 mb-4 text-5xl leading-tight text-white">Pilotez vos lots avec clarté.</h1>
             <p class="text-lg leading-8 text-white/70">Suivez les stocks d’aliment, les campagnes, les performances zootechniques et les finances de votre exploitation.</p>
         </div>
@@ -18,8 +18,8 @@
     <section class="login-main">
         <div class="w-full max-w-md">
             <div class="mb-8 lg:hidden">
-                <a class="flex items-center gap-3 text-xl font-bold tracking-tight text-pig-900" href="{{ url('/') }}">
-                    <span class="brand-mark bg-pig-900">
+                <a class="flex items-center gap-3 text-xl font-bold tracking-tight text-brand-900" href="{{ url('/') }}">
+                    <span class="brand-mark bg-brand-900">
                         <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9 4 5l5 2.1A9 9 0 0 1 12 6.5c1.1 0 2.1.2 3 .6L20 5l-1.5 5a7.5 7.5 0 0 1 1 3.8 6 6 0 0 1-6 6H10a6 6 0 0 1-6-6A7.5 7.5 0 0 1 5.5 9Z"/><ellipse cx="12" cy="14" rx="3" ry="2"/><path d="M10.8 14v.1m2.4-.1v.1"/></svg>
                     </span>
                     PorciGest

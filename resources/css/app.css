@@ -6,12 +6,12 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
-    --color-pig-50: #f2f7f3;
-    --color-pig-100: #e3eee6;
-    --color-pig-200: #c9ddce;
-    --color-pig-500: #4f7d5a;
-    --color-pig-700: #28543a;
-    --color-pig-900: #173829;
+    --color-brand-50: #f2f7f8;
+    --color-brand-100: #e1ecef;
+    --color-brand-200: #c8dbe0;
+    --color-brand-500: #4a808b;
+    --color-brand-700: #2b5b69;
+    --color-brand-900: #172f46;
 }
 
 @layer base {
@@ -25,11 +25,11 @@
     }
 
     a {
-        @apply text-pig-700 no-underline transition-colors;
+        @apply text-brand-700 no-underline transition-colors;
     }
 
     a:hover {
-        @apply text-pig-500;
+        @apply text-brand-500;
     }
 
     a:focus-visible,
@@ -37,7 +37,7 @@
     input:focus-visible,
     select:focus-visible,
     textarea:focus-visible {
-        @apply outline-2 outline-offset-2 outline-pig-500;
+        @apply outline-2 outline-offset-2 outline-brand-500;
     }
 
     h1 {
@@ -76,12 +76,12 @@
     input:not([type='checkbox']):not([type='radio']):focus,
     select:focus,
     textarea:focus {
-        @apply border-pig-500 ring-4 ring-pig-100;
+        @apply border-brand-500 ring-4 ring-brand-100;
     }
 
     input[type='checkbox'],
     input[type='radio'] {
-        @apply h-4 w-4 accent-pig-700;
+        @apply h-4 w-4 accent-brand-700;
     }
 
     input::placeholder,
@@ -94,11 +94,11 @@
     }
 
     button, [type='submit'] {
-        @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-pig-700 bg-pig-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition;
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-brand-700 bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition;
     }
 
     button:hover, [type='submit']:hover {
-        @apply border-pig-900 bg-pig-900;
+        @apply border-brand-900 bg-brand-900;
     }
 
     button:disabled,
@@ -144,7 +144,7 @@
     }
 
     ::selection {
-        @apply bg-pig-100 text-pig-900;
+        @apply bg-brand-100 text-brand-900;
     }
 }
 
@@ -152,13 +152,13 @@
     .app-shell {
         @apply min-h-screen lg:flex;
         background:
-            radial-gradient(ellipse at 70% 0%, rgb(227 238 230 / 35%), transparent 35%),
-            #f8faf8;
+            radial-gradient(ellipse at 70% 0%, rgb(225 236 239 / 42%), transparent 35%),
+            #f8fafc;
     }
 
     .sidebar {
-        @apply hidden w-72 shrink-0 flex-col bg-pig-900 px-4 py-6 text-white lg:sticky lg:top-0 lg:flex lg:h-screen;
-        background-image: linear-gradient(165deg, #173829 0%, #1d4531 55%, #173829 100%);
+        @apply hidden w-72 shrink-0 flex-col bg-brand-900 px-4 py-6 text-white lg:sticky lg:top-0 lg:flex lg:h-screen;
+        background-image: linear-gradient(165deg, #172f46 0%, #203e5a 55%, #172f46 100%);
     }
 
     .brand {
@@ -183,11 +183,11 @@
     }
 
     .side-link-active {
-        @apply bg-white text-pig-900 shadow-sm shadow-black/10;
+        @apply bg-white text-brand-900 shadow-sm shadow-black/10;
     }
 
     .side-link-active:hover {
-        @apply bg-white text-pig-900;
+        @apply bg-white text-brand-900;
     }
 
     .sidebar-user {
@@ -207,15 +207,15 @@
     }
 
     .topbar-brand {
-        @apply px-0 pb-0 text-lg text-pig-900;
+        @apply px-0 pb-0 text-lg text-brand-900;
     }
 
     .topbar-brand:hover {
-        @apply text-pig-700;
+        @apply text-brand-700;
     }
 
     .brand-mark-topbar {
-        @apply bg-pig-900;
+        @apply bg-brand-900;
     }
 
     .button-quiet {
@@ -231,11 +231,11 @@
     }
 
     .button-secondary {
-        @apply border-slate-300 bg-white text-slate-700 hover:border-pig-200 hover:bg-pig-50 hover:text-pig-900;
+        @apply border-slate-300 bg-white text-slate-700 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-900;
     }
 
     .button-secondary:hover {
-        @apply border-pig-200 bg-pig-50 text-pig-900;
+        @apply border-brand-200 bg-brand-50 text-brand-900;
     }
 
     .button-danger {
@@ -277,7 +277,7 @@
 
     .mobile-nav a:hover,
     .mobile-nav a[aria-current='page'] {
-        @apply border-pig-100 bg-pig-50 text-pig-900;
+        @apply border-brand-100 bg-brand-50 text-brand-900;
     }
 
     .content {
@@ -293,7 +293,7 @@
     }
 
     .page-eyebrow {
-        @apply mb-1.5 text-xs font-bold uppercase tracking-[0.16em] text-pig-700;
+        @apply mb-1.5 text-xs font-bold uppercase tracking-[0.16em] text-brand-700;
     }
 
     .page-description {
@@ -310,14 +310,6 @@
 
     .metric-card {
         @apply relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-900/5;
-    }
-
-    .metric-card::before {
-        position: absolute;
-        inset: 0 auto 0 0;
-        width: 3px;
-        background: #4f7d5a;
-        content: '';
     }
 
     .metric-label {
@@ -434,7 +426,7 @@
     }
 
     .ok {
-        @apply mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800;
+        @apply mb-5 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-medium text-brand-900;
     }
 
     .ko {
@@ -465,7 +457,7 @@
     }
 
     .status-ok {
-        @apply bg-emerald-100 text-emerald-700;
+        @apply bg-brand-100 text-brand-900;
     }
 
     .status-warning {
@@ -489,7 +481,7 @@
     }
 
     .pagination .active span {
-        @apply border-pig-700 bg-pig-700 text-white;
+        @apply border-brand-700 bg-brand-700 text-white;
     }
 
     .icon {
@@ -510,10 +502,10 @@
     }
 
     .login-hero {
-        @apply relative hidden min-h-screen flex-col justify-between overflow-hidden bg-pig-900 p-10 text-white lg:flex xl:p-14;
+        @apply relative hidden min-h-screen flex-col justify-between overflow-hidden bg-brand-900 p-10 text-white lg:flex xl:p-14;
         background-image:
-            radial-gradient(ellipse at 15% 85%, rgb(79 125 90 / 42%), transparent 38%),
-            linear-gradient(145deg, #173829 0%, #28543a 100%);
+            radial-gradient(ellipse at 15% 85%, rgb(74 128 139 / 34%), transparent 38%),
+            linear-gradient(145deg, #172f46 0%, #294b68 100%);
     }
 
     .login-hero::after {
@@ -554,11 +546,11 @@
     }
 
     .landing-icon {
-        @apply mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-pig-50 text-pig-700;
+        @apply mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700;
     }
 
     .button-link {
-        @apply inline-flex min-h-11 items-center justify-center rounded-xl bg-pig-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-pig-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pig-700;
+        @apply inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700;
     }
 
     .button-link:hover {
@@ -566,7 +558,7 @@
     }
 
     .button-link-secondary {
-        @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-pig-200 hover:bg-pig-50 hover:text-pig-900;
+        @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-900;
     }
 }
 

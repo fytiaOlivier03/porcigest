@@ -34,7 +34,7 @@
             <a class="side-link {{ request()->routeIs('notifications.*') ? 'side-link-active' : '' }}" href="{{ route('notifications.index') }}" @if (request()->routeIs('notifications.*')) aria-current="page" @endif>
                 Notifications
                 @if (auth()->user()->unreadNotifications()->count())
-                    <span class="ml-auto rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-pig-900">{{ auth()->user()->unreadNotifications()->count() }}</span>
+                    <span class="ml-auto rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-brand-900">{{ auth()->user()->unreadNotifications()->count() }}</span>
                 @endif
             </a>
         </nav>

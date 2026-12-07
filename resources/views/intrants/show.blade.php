@@ -35,7 +35,7 @@
             @forelse ($mouvements as $m)
                 <tr>
                     <td>{{ $m->date_mouvement->format('d/m/Y') }}</td><td class="capitalize">{{ str_replace('_', ' ', $m->type) }}</td>
-                    <td class="{{ $m->quantite < 0 ? 'text-red-700' : 'text-emerald-700' }} font-semibold">{{ $m->quantite > 0 ? '+' : '' }}{{ $m->quantite }} {{ $intrant->unite_mesure }}</td>
+                    <td class="{{ $m->quantite < 0 ? 'text-red-700' : 'text-brand-700' }} font-semibold">{{ $m->quantite > 0 ? '+' : '' }}{{ $m->quantite }} {{ $intrant->unite_mesure }}</td>
                     <td>{{ $m->quantite_avant }} → {{ $m->quantite_apres }} {{ $intrant->unite_mesure }}</td>
                     <td>{{ $m->campagne?->nom ?? '—' }}</td><td>{{ $m->user->name }}</td><td>{{ $m->motif ?? '—' }}</td>
                 </tr>

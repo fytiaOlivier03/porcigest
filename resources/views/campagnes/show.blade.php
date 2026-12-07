@@ -8,7 +8,7 @@
         <h1 class="mb-2">{{ $campagne->nom }}</h1>
         <p class="page-description">Suivi des performances et des opérations associées à ce lot.</p>
     </div>
-    <span class="rounded-full bg-pig-100 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-pig-900">{{ str_replace('_', ' ', $campagne->statut) }}</span>
+    <span class="rounded-full bg-brand-100 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-brand-900">{{ str_replace('_', ' ', $campagne->statut) }}</span>
 </div>
 <p class="detail-meta">
     <strong class="text-slate-900">{{ $campagne->production }}</strong>

@@ -8,8 +8,8 @@
         <p class="page-description">Enregistrez les quantités distribuées et consultez l’historique par campagne.</p>
     </div>
 </div>
-<div class="mb-5 flex items-start gap-3 rounded-2xl border border-pig-100 bg-pig-50 p-4 text-sm leading-6 text-pig-900">
-    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white font-bold text-pig-700" aria-hidden="true">i</span>
+<div class="mb-5 flex items-start gap-3 rounded-2xl border border-brand-100 bg-brand-50 p-4 text-sm leading-6 text-brand-900">
+    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white font-bold text-brand-700" aria-hidden="true">i</span>
     <p class="mb-0"><strong>Protection du stock :</strong> une distribution ne peut pas faire passer le stock disponible sous zéro. Le mouvement de stock et la dépense correspondante sont enregistrés ensemble.</p>
 </div>
 

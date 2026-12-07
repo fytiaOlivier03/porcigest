@@ -3,8 +3,8 @@
 @section('contenu')
 <div class="landing-shell">
     <header class="landing-nav">
-        <a class="flex items-center gap-3 text-xl font-bold tracking-tight text-pig-900" href="{{ url('/') }}">
-            <span class="brand-mark bg-pig-900">
+        <a class="flex items-center gap-3 text-xl font-bold tracking-tight text-brand-900" href="{{ url('/') }}">
+            <span class="brand-mark bg-brand-900">
                 <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9 4 5l5 2.1A9 9 0 0 1 12 6.5c1.1 0 2.1.2 3 .6L20 5l-1.5 5a7.5 7.5 0 0 1 1 3.8 6 6 0 0 1-6 6H10a6 6 0 0 1-6-6A7.5 7.5 0 0 1 5.5 9Z"/><ellipse cx="12" cy="14" rx="3" ry="2"/><path d="M10.8 14v.1m2.4-.1v.1"/></svg>
             </span>
             PorciGest
@@ -15,8 +15,8 @@
     <main>
         <section class="landing-hero" aria-labelledby="landing-title">
             <div class="relative z-10">
-                <span class="inline-flex items-center gap-2 rounded-full border border-pig-100 bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-[.12em] text-pig-700 shadow-sm">
-                    <span class="h-2 w-2 rounded-full bg-pig-500" aria-hidden="true"></span>
+                <span class="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-[.12em] text-brand-700 shadow-sm">
+                    <span class="h-2 w-2 rounded-full bg-brand-500" aria-hidden="true"></span>
                     Gestion d’élevage
                 </span>
                 <h1 id="landing-title" class="mt-6 max-w-2xl text-4xl font-bold leading-tight tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
@@ -33,18 +33,18 @@
             </div>
 
             <div class="relative z-10">
-                <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white p-3 shadow-2xl shadow-pig-900/10 sm:p-5">
+                <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white p-3 shadow-2xl shadow-brand-900/10 sm:p-5">
                     <div class="flex items-center justify-between border-b border-slate-100 px-2 pb-4">
                         <div>
-                            <p class="mb-0 text-xs font-semibold uppercase tracking-[.14em] text-pig-700">PorciGest</p>
+                            <p class="mb-0 text-xs font-semibold uppercase tracking-[.14em] text-brand-700">PorciGest</p>
                             <h2 class="mb-0 mt-1 text-lg font-bold text-slate-900">Suivi de l’exploitation</h2>
                         </div>
-                        <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">Vue d’ensemble</span>
+                        <span class="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">Vue d’ensemble</span>
                     </div>
                     <div class="grid gap-3 py-4 sm:grid-cols-2">
-                        <div class="rounded-2xl bg-pig-50 p-4">
+                        <div class="rounded-2xl bg-brand-50 p-4">
                             <p class="mb-1 text-sm font-medium text-slate-500">Campagnes</p>
-                            <p class="mb-0 text-lg font-bold text-pig-900">Suivi des lots</p>
+                            <p class="mb-0 text-lg font-bold text-brand-900">Suivi des lots</p>
                         </div>
                         <div class="rounded-2xl bg-amber-50 p-4">
                             <p class="mb-1 text-sm font-medium text-slate-500">Stocks</p>
@@ -56,18 +56,18 @@
                                     <p class="mb-1 text-sm font-semibold text-slate-900">Activité quotidienne</p>
                                     <p class="mb-0 text-xs text-slate-500">Des informations réunies au même endroit</p>
                                 </div>
-                                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-pig-50 text-pig-700" aria-hidden="true">
+                                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700" aria-hidden="true">
                                     <svg class="icon h-5 w-5" viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7"/></svg>
                                 </span>
                             </div>
                             <div class="flex items-end gap-2" aria-hidden="true">
-                                <span class="h-8 flex-1 rounded-t-md bg-pig-100"></span>
-                                <span class="h-12 flex-1 rounded-t-md bg-pig-100"></span>
-                                <span class="h-10 flex-1 rounded-t-md bg-pig-500/70"></span>
-                                <span class="h-16 flex-1 rounded-t-md bg-pig-500"></span>
-                                <span class="h-14 flex-1 rounded-t-md bg-pig-100"></span>
-                                <span class="h-20 flex-1 rounded-t-md bg-pig-700"></span>
-                                <span class="h-12 flex-1 rounded-t-md bg-pig-100"></span>
+                                <span class="h-8 flex-1 rounded-t-md bg-brand-100"></span>
+                                <span class="h-12 flex-1 rounded-t-md bg-brand-100"></span>
+                                <span class="h-10 flex-1 rounded-t-md bg-brand-500/70"></span>
+                                <span class="h-16 flex-1 rounded-t-md bg-brand-500"></span>
+                                <span class="h-14 flex-1 rounded-t-md bg-brand-100"></span>
+                                <span class="h-20 flex-1 rounded-t-md bg-brand-700"></span>
+                                <span class="h-12 flex-1 rounded-t-md bg-brand-100"></span>
                             </div>
                         </div>
                     </div>
