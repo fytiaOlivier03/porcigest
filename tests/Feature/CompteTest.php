@@ -40,6 +40,53 @@ class CompteTest extends TestCase
             && $request->hasHeader('X-Internal-Signature'));
     }
 
+    public function test_affiche_les_informations_locales_et_desactive_les_modifications_si_django_n_est_pas_configure(): void
+    {
+        $f = $this->ferme();
+        config([
+            'services.django_auth.profile_url' => 'http://127.0.0.1:8001/api/internal/profile',
+            'services.django_auth.secret' => '',
+        ]);
+        Http::preventStrayRequests();
+
+        $response = $this->actingAs($f['agent'])->get(route('account.edit'));
+
+        $response
+            ->assertOk()
+            ->assertSeeText('Le service d’identité est temporairement indisponible.')
+            ->assertSeeText($f['agent']->name);
+
+        $responseContent = $response->getContent();
+        $this->assertSame(1, preg_match('/<fieldset\s+disabled\b/', $responseContent));
+        $this->assertTrue(str_contains($response->getContent(), 'placeholder="Indisponible"'));
+        $this->assertTrue(str_contains($response->getContent(), 'name="phone" value=""'));
+
+        Http::assertNothingSent();
+    }
+
+    public function test_affiche_les_informations_locales_et_desactive_les_modifications_si_django_est_indisponible(): void
+    {
+        $f = $this->ferme();
+        $this->configurerDjango();
+        Http::preventStrayRequests();
+        Http::fake([
+            'http://127.0.0.1:8001/api/internal/profile' => Http::failedConnection(),
+        ]);
+
+        $response = $this->actingAs($f['agent'])->get(route('account.edit'));
+
+        $response
+            ->assertOk()
+            ->assertSeeText('Le service d’identité est temporairement indisponible.')
+            ->assertSeeText($f['agent']->name);
+
+        $this->assertSame(1, preg_match('/<fieldset\s+disabled\b/', $response->getContent()));
+        $this->assertTrue(str_contains($response->getContent(), 'placeholder="Indisponible"'));
+        $this->assertTrue(str_contains($response->getContent(), 'name="phone" value=""'));
+
+        Http::assertSent(fn (Request $request): bool => $request->url() === config('services.django_auth.profile_url'));
+    }
+
     public function test_met_a_jour_le_profil_et_le_mot_de_passe_sans_modifier_les_droits(): void
     {
         $f = $this->ferme();

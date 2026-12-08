@@ -19,6 +19,7 @@ class AccountController extends Controller
     public function edit(Request $request, DjangoIdentityService $djangoIdentity): View
     {
         $user = $request->user();
+        $profileAvailable = true;
 
         try {
             $profile = $djangoIdentity->profile((int) $user->getAuthIdentifier());
@@ -28,12 +29,14 @@ class AccountController extends Controller
                 'user_id' => $user->getAuthIdentifier(),
             ]);
 
-            abort(503, 'Le service de compte est temporairement indisponible.');
+            $profile = ['phone' => ''];
+            $profileAvailable = false;
         }
 
         return view('account.edit', [
             'user' => $user,
             'phone' => $profile['phone'],
+            'profileAvailable' => $profileAvailable,
         ]);
     }
 
