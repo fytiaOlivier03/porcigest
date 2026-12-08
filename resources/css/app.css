@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -174,12 +175,21 @@
     }
 
     .side-link {
-        @apply flex min-h-11 items-center rounded-xl px-3 py-2.5 text-sm font-medium text-white/75 transition;
+        @apply flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/75 transition;
+    }
+
+    .side-link-icon {
+        @apply h-4 w-4 shrink-0 opacity-75;
     }
 
     .side-link:hover {
         @apply bg-white/10 text-white;
         transform: translateX(2px);
+    }
+
+    .side-link:hover .side-link-icon,
+    .side-link-active .side-link-icon {
+        @apply opacity-100;
     }
 
     .side-link-active {
@@ -202,8 +212,20 @@
         @apply sticky top-0 z-30 flex flex-col gap-3 border-b border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur-xl sm:px-6 lg:static lg:flex-row lg:items-center lg:justify-between lg:px-8;
     }
 
+    .theme-toggle {
+        @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-brand-200 hover:text-brand-700;
+    }
+
+    .theme-toggle:hover {
+        @apply bg-brand-50;
+    }
+
     .topbar-main {
-        @apply flex min-h-11 items-center justify-between gap-4;
+        @apply flex min-h-11 w-full items-center justify-between gap-4;
+    }
+
+    .topbar-actions {
+        @apply flex shrink-0 items-center gap-2;
     }
 
     .topbar-brand {
@@ -251,7 +273,69 @@
     }
 
     .topbar-context {
-        @apply min-w-0 text-right sm:text-left;
+        @apply hidden min-w-0 text-right sm:block sm:text-left;
+    }
+
+    .account-menu {
+        @apply relative shrink-0;
+    }
+
+    .account-menu-trigger {
+        @apply inline-flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition;
+    }
+
+    .account-menu-trigger::-webkit-details-marker {
+        display: none;
+    }
+
+    .account-menu-trigger:hover,
+    .account-menu[open] .account-menu-trigger {
+        @apply border-brand-200 bg-brand-50 text-brand-700;
+    }
+
+    .account-menu-panel {
+        @apply absolute right-0 top-[calc(100%+0.75rem)] z-50 w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10;
+    }
+
+    .account-menu-user {
+        @apply border-b border-slate-100 px-3 py-2.5;
+    }
+
+    .account-menu-link {
+        @apply mt-1 flex min-h-11 items-center rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-900;
+    }
+
+    .account-menu-logout {
+        @apply w-full justify-start border-transparent bg-transparent px-3 py-2.5 text-left text-sm font-medium text-red-700 shadow-none;
+    }
+
+    .account-menu-logout:hover {
+        @apply border-transparent bg-red-50 text-red-800;
+    }
+
+    .logout-dialog {
+        @apply w-[min(100%-2rem,28rem)] overflow-visible rounded-3xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl shadow-slate-950/20;
+    }
+
+    .logout-dialog::backdrop {
+        background: rgb(15 23 42 / 58%);
+        backdrop-filter: blur(4px);
+    }
+
+    .logout-dialog-card {
+        @apply p-6 sm:p-8;
+    }
+
+    .logout-dialog-icon {
+        @apply mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-700;
+    }
+
+    .logout-dialog-actions {
+        @apply flex flex-wrap justify-end gap-3;
+    }
+
+    .logout-dialog-actions form {
+        @apply m-0;
     }
 
     .topbar-context-label {
@@ -723,6 +807,14 @@
 
     .login-shell {
         @apply grid min-h-screen bg-white lg:grid-cols-2;
+        position: relative;
+    }
+
+    .login-theme-toggle {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        z-index: 20;
     }
 
     .login-hero {
@@ -852,5 +944,234 @@
     .metric-card:hover,
     .dashboard-panel:hover {
         transform: none;
+    }
+}
+
+html.dark {
+    color-scheme: dark;
+    --app-background: #0b1220;
+    --app-surface: #141f2e;
+    --app-surface-raised: #1b293b;
+    --app-border: #2c3b4f;
+    --color-slate-50: #0b1220;
+    --color-slate-100: #141f2e;
+    --color-slate-200: #29384b;
+    --color-slate-300: #3d4d62;
+    --color-slate-400: #8190a3;
+    --color-slate-500: #9eacbd;
+    --color-slate-600: #bac6d4;
+    --color-slate-700: #d2dbe5;
+    --color-slate-800: #e2e8f0;
+    --color-slate-900: #f1f5f9;
+    --color-slate-950: #f8fafc;
+    --color-brand-50: #142630;
+    --color-brand-100: #1c3540;
+    --color-brand-200: #2b4d59;
+    --color-brand-500: #72a7b2;
+    --color-red-50: #3a1c24;
+    --color-red-100: #4b222c;
+    --color-red-200: #6b303a;
+    --color-red-500: #f87171;
+    --color-red-700: #fca5a5;
+    --color-red-800: #fecaca;
+    --color-red-900: #fee2e2;
+    --color-amber-50: #392a13;
+    --color-amber-100: #4c3818;
+    --color-amber-200: #6c4f22;
+    --color-amber-800: #fcd38d;
+    --color-amber-900: #fde7bc;
+    --color-amber-950: #fff1d2;
+}
+
+html.dark body {
+    background-color: var(--app-background);
+}
+
+html.dark .app-shell {
+    background:
+        radial-gradient(ellipse at 70% 0%, rgb(49 77 91 / 22%), transparent 35%),
+        var(--app-background);
+}
+
+html.dark .topbar {
+    border-color: var(--app-border);
+    background-color: rgb(20 31 46 / 92%);
+}
+
+html.dark .panel,
+html.dark .metric-card,
+html.dark .form-section,
+html.dark .detail-meta,
+html.dark .grid-form,
+html.dark .filter-grid,
+html.dark article,
+html.dark .login-card,
+html.dark .landing-feature {
+    border-color: var(--app-border);
+    background-color: var(--app-surface);
+}
+
+html.dark .filter-grid {
+    background-color: var(--app-surface-raised);
+}
+
+html.dark .login-shell,
+html.dark .login-main {
+    background-color: var(--app-background);
+}
+
+html.dark table {
+    border-color: var(--app-border);
+    background-color: var(--app-surface);
+}
+
+html.dark thead {
+    background-color: var(--app-surface-raised);
+}
+
+html.dark th,
+html.dark td {
+    border-color: var(--app-border);
+}
+
+html.dark tbody tr:hover {
+    background-color: var(--app-surface-raised);
+}
+
+html.dark input:not([type='checkbox']):not([type='radio']),
+html.dark select,
+html.dark textarea {
+    border-color: var(--app-border);
+    background-color: var(--app-surface-raised);
+    color: #e2e8f0;
+}
+
+html.dark .button-quiet,
+html.dark .button-secondary,
+html.dark .button-link-secondary,
+html.dark .account-menu-trigger {
+    border-color: var(--app-border);
+    background-color: var(--app-surface-raised);
+    color: #e2e8f0;
+}
+
+html.dark .button-quiet:hover,
+html.dark .button-secondary:hover,
+html.dark .button-link-secondary:hover,
+html.dark .account-menu-trigger:hover,
+html.dark .account-menu[open] .account-menu-trigger {
+    border-color: #496075;
+    background-color: #25364a;
+    color: #f8fafc;
+}
+
+html.dark .button-danger {
+    border-color: var(--color-red-200);
+    background-color: var(--app-surface);
+    color: var(--color-red-700);
+}
+
+html.dark .button-danger:hover {
+    border-color: var(--color-red-500);
+    background-color: #3a1c24;
+    color: #fecaca;
+}
+
+html.dark .account-menu-panel {
+    border-color: var(--app-border);
+    background-color: var(--app-surface);
+}
+
+html.dark .account-menu-user {
+    border-color: var(--app-border);
+}
+
+html.dark .account-menu-link {
+    color: #d2dbe5;
+}
+
+html.dark .account-menu-link:hover {
+    background-color: var(--app-surface-raised);
+    color: #f8fafc;
+}
+
+html.dark .account-menu-logout {
+    border-color: transparent;
+    background-color: transparent;
+    color: var(--color-red-700);
+}
+
+html.dark .account-menu-logout:hover {
+    border-color: transparent;
+    background-color: #3a1c24;
+    color: #fecaca;
+}
+
+html.dark .logout-dialog {
+    border-color: var(--app-border);
+    background-color: var(--app-surface);
+    color: #e2e8f0;
+}
+
+html.dark .logout-dialog-icon {
+    background-color: #3a1c24;
+    color: #fca5a5;
+}
+
+html.dark .side-link-active,
+html.dark .side-link-active:hover {
+    background-color: #e2e8f0;
+    color: #172f46;
+}
+
+html.dark .page-eyebrow,
+html.dark .landing-icon {
+    color: #93c4ce;
+}
+
+html.dark .ok,
+html.dark .status-ok {
+    color: #d2e6ea;
+}
+
+html.dark .finance-margin strong {
+    color: #d2e6ea;
+}
+
+html.dark [class~='bg-white'] {
+    background-color: var(--app-surface);
+}
+
+html.dark [class~='bg-white/90'] {
+    background-color: rgb(20 31 46 / 92%);
+}
+
+html.dark [class~='text-brand-100'] {
+    color: #c8e0e5;
+}
+
+html.dark [class~='text-brand-700'] {
+    color: #93c4ce;
+}
+
+html.dark [class~='text-brand-900'] {
+    color: #d2e6ea;
+}
+
+html.dark [class~='bg-amber-400'][class~='text-brand-900'] {
+    color: #172f46;
+}
+
+html.dark a:not(.button-link):not(.button-link-secondary):not(.side-link):not(.brand):not(.topbar-brand) {
+    color: #93c4ce;
+}
+
+html.dark a:not(.button-link):not(.button-link-secondary):not(.side-link):not(.brand):not(.topbar-brand):hover {
+    color: #c0e0e5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.dark .theme-toggle {
+        transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
     }
 }

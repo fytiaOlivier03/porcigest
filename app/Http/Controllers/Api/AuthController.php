@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Models\User;
-use App\Services\DjangoAuthService;
+use App\Services\DjangoIdentityService;
 use App\Support\Audit;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -17,10 +17,10 @@ use UnexpectedValueException;
 
 class AuthController extends Controller
 {
-    public function login(LoginRequest $request, DjangoAuthService $djangoAuth): JsonResponse
+    public function login(LoginRequest $request, DjangoIdentityService $djangoIdentity): JsonResponse
     {
         try {
-            $externalId = $djangoAuth->authenticate($request->string('email')->toString(), $request->string('password')->toString());
+            $externalId = $djangoIdentity->authenticate($request->string('email')->toString(), $request->string('password')->toString());
         } catch (ConnectionException|RequestException|JsonException|LogicException|UnexpectedValueException $exception) {
             Audit::warning('Service d’authentification Django indisponible', [
                 'exception' => $exception::class,

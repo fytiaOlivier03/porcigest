@@ -9,7 +9,10 @@
             </span>
             PorciGest
         </a>
-        <a class="button-link-secondary" href="{{ route('login') }}">Se connecter</a>
+        <div class="flex items-center gap-3">
+            @include('components.theme-toggle')
+            <a class="button-link-secondary" href="{{ route('login') }}">Se connecter</a>
+        </div>
     </header>
 
     <main>

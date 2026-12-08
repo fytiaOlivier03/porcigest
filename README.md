@@ -53,6 +53,8 @@ DJANGO_AUTH_URL=http://127.0.0.1:8001/api/internal/authenticate
 DJANGO_INTERNAL_API_SECRET=<secret partagé entre Laravel et Django>
 ```
 
+Le profil du compte et les changements de mot de passe utilisent le même secret et l'endpoint Django `/api/internal/profile`. Son URL est déduite de `DJANGO_AUTH_URL` ; renseigner `DJANGO_PROFILE_URL` uniquement si l'endpoint utilise une autre adresse.
+
 `FIELD_ENCRYPTION_KEY` et `DJANGO_SECRET_KEY` doivent rester stables et être conservées hors du dépôt. En production, utiliser un gestionnaire de secrets, une URL HTTPS privée et un cache partagé pour les nonces anti-rejeu.
 
 Pour créer dans Django une identité liée à un compte Laravel existant, relever son ID (par exemple avec `php artisan tinker`), puis lancer dans `django_service` :
@@ -169,8 +171,8 @@ erDiagram
 | Finances, marge = recettes − dépenses | `Depense`, `Recette`, `FinanceService`, `FinanceController` |
 | Tableau de bord + 2 indicateurs calculés | `DashboardService` (taux de mortalité moyen, IC moyen, effectif total) |
 | Recherche / filtres / tri / pagination | `ActiviteController@index` (aussi campagnes, intrants) |
-| Login API, cryptographie d'identité | `Api\AuthController` → `DjangoAuthService` → Django `User`; Sanctum émet toujours le jeton API |
-| Login web et gestion actuelle des comptes | Laravel `AuthController`, modèle `User`, rôles admin / responsable / agent |
+| Login API, profil et cryptographie d'identité | `Api\AuthController` et `AccountController` → `DjangoIdentityService` → Django `User`; Sanctum émet toujours le jeton API |
+| Login web et accès aux comptes | Laravel `AuthController`, profil synchronisé avec Django, rôles admin / responsable / agent |
 | Middleware, Policies, Gates | `EnsureRole` (`role:admin`), `app/Policies/*`, Gates `voir-finances` et `gerer-utilisateurs` |
 | Isolation SaaS | trait `BelongsToExploitation` + `ExploitationScope` (scope global), règles `exists` filtrées (`TenantRequest`) |
 | Service Laravel | `StockService`, `CampagneService`, `FinanceService`, `ZootechnieService`, `DashboardService` |

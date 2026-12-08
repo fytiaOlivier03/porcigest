@@ -2,6 +2,9 @@
 @section('titre', 'Connexion')
 @section('contenu')
 <div class="login-shell">
+    <div class="login-theme-toggle">
+        @include('components.theme-toggle')
+    </div>
     <section class="login-hero">
         <div class="flex items-center gap-3 text-2xl font-bold">
             <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10">P</span>

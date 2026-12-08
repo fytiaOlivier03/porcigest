@@ -148,3 +148,116 @@ class IdentityAuthenticationTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"external_id": 42})
+
+    def test_signed_profile_read_returns_the_encrypted_phone_value(self) -> None:
+        body = json.dumps(
+            {"action": "read", "external_id": 42},
+            separators=(",", ":"),
+        ).encode()
+        response = self.client.post(
+            "/api/internal/profile",
+            data=body,
+            content_type="application/json",
+            **self._headers(body, nonce="e" * 32),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"phone": "+261340000000"})
+
+    def test_signed_profile_update_changes_encrypted_fields_and_password_only(self) -> None:
+        body = json.dumps(
+            {
+                "action": "update",
+                "external_id": 42,
+                "current_password": "correct-password",
+                "name": "Nouvel Agent",
+                "email": "new-agent@example.test",
+                "phone": "+261330000000",
+                "new_password": "new-password",
+                "role": "admin",
+                "is_active": False,
+            },
+            separators=(",", ":"),
+        ).encode()
+        response = self.client.post(
+            "/api/internal/profile",
+            data=body,
+            content_type="application/json",
+            **self._headers(body, nonce="f" * 32),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"external_id": 42})
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.name, "Nouvel Agent")
+        self.assertEqual(self.user.email, "new-agent@example.test")
+        self.assertEqual(self.user.phone, "+261330000000")
+        self.assertEqual(self.user.role, "agent")
+        self.assertTrue(self.user.is_active)
+        self.assertTrue(self.user.check_password("new-password"))
+        self.assertFalse(self.user.check_password("correct-password"))
+
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT email, name, phone FROM identity_users WHERE id = %s",
+                [self.user.id],
+            )
+            stored_email, stored_name, stored_phone = cursor.fetchone()
+
+        self.assertNotEqual(stored_email, "new-agent@example.test")
+        self.assertNotEqual(stored_name, "Nouvel Agent")
+        self.assertNotEqual(stored_phone, "+261330000000")
+
+    def test_profile_update_rejects_an_incorrect_current_password(self) -> None:
+        body = json.dumps(
+            {
+                "action": "update",
+                "external_id": 42,
+                "current_password": "wrong-password",
+                "name": "Changed Name",
+                "email": "changed@example.test",
+                "phone": "+261330000000",
+            },
+            separators=(",", ":"),
+        ).encode()
+        response = self.client.post(
+            "/api/internal/profile",
+            data=body,
+            content_type="application/json",
+            **self._headers(body, nonce="1" * 32),
+        )
+
+        self.assertEqual(response.status_code, 401)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.name, "Agent Example")
+        self.assertEqual(self.user.email, "agent@example.test")
+
+    def test_profile_update_rejects_an_email_owned_by_another_identity(self) -> None:
+        User.objects.create_user(
+            external_id=43,
+            email="taken@example.test",
+            name="Other Agent",
+            password="another-password",
+        )
+        body = json.dumps(
+            {
+                "action": "update",
+                "external_id": 42,
+                "current_password": "correct-password",
+                "name": "Changed Name",
+                "email": "taken@example.test",
+                "phone": "",
+            },
+            separators=(",", ":"),
+        ).encode()
+        response = self.client.post(
+            "/api/internal/profile",
+            data=body,
+            content_type="application/json",
+            **self._headers(body, nonce="2" * 32),
+        )
+
+        self.assertEqual(response.status_code, 409)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.name, "Agent Example")
+        self.assertEqual(self.user.email, "agent@example.test")

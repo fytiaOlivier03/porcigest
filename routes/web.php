@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ActiviteController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CampagneController;
@@ -23,6 +24,8 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware(['auth', 'cache.headers:private;no_store;no_cache;must_revalidate'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/account', [AccountController::class, 'edit'])->name('account.edit');
+    Route::put('/account', [AccountController::class, 'update'])->name('account.update');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::resource('unites', UniteController::class)->only(['index', 'store', 'destroy']);
