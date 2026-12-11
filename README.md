@@ -38,9 +38,20 @@ cd django_service
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r ../requirements.txt
-export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
-export FIELD_ENCRYPTION_KEY="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
-export DJANGO_INTERNAL_API_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+
+# Créer les secrets locaux une seule fois; ne pas les régénérer aux redémarrages.
+if [ ! -f .env ]; then
+    umask 077
+    printf 'DJANGO_SECRET_KEY=%s\nFIELD_ENCRYPTION_KEY=%s\nDJANGO_INTERNAL_API_SECRET=%s\n' \
+        "$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" \
+        "$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" \
+        "$(python -c 'import secrets; print(secrets.token_urlsafe(48))')" > .env
+fi
+
+# À chaque démarrage, charger les mêmes secrets.
+set -a
+. ./.env
+set +a
 python manage.py migrate
 python manage.py test
 python manage.py runserver 127.0.0.1:8001
@@ -134,6 +145,7 @@ php artisan test                   # tests automatisés
 
 Pour démontrer l'isolation : se connecter avec chaque exploitation et constater que les données sont distinctes.
 Les comptes du seeder Laravel ne sont pas automatiquement copiés dans Django : provisionner une identité Django associée à l'ID Laravel avant d'utiliser `/api/login`.
+Depuis la page de connexion, un nouvel utilisateur peut demander l'accès en sélectionnant une exploitation. Sa demande reste en attente jusqu'à son approbation par l'administrateur de cette exploitation ; le compte créé reçoit le rôle `agent`.
 
 ## 4. Modèle de données (MCD / diagramme ER)
 

@@ -10,6 +10,7 @@ use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\IntrantController;
 use App\Http\Controllers\MouvementStockController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\SuiviController;
 use App\Http\Controllers\UniteController;
 use App\Http\Controllers\UserController;
@@ -20,6 +21,8 @@ Route::get('/', fn () => view('welcome'));
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('login.attempt');
+    Route::get('/register', [RegistrationController::class, 'create'])->name('register');
+    Route::post('/register', [RegistrationController::class, 'store'])->middleware('throttle:6,1')->name('registration.store');
 });
 
 Route::middleware(['auth', 'cache.headers:private;no_store;no_cache;must_revalidate'])->group(function () {
@@ -56,5 +59,7 @@ Route::middleware(['auth', 'cache.headers:private;no_store;no_cache;must_revalid
         Route::get('utilisateurs', [UserController::class, 'index'])->name('users.index');
         Route::post('utilisateurs', [UserController::class, 'store'])->name('users.store');
         Route::post('utilisateurs/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');
+        Route::post('utilisateurs/demandes/{registrationRequest}/approuver', [UserController::class, 'approveRequest'])->name('users.registration-requests.approve');
+        Route::post('utilisateurs/demandes/{registrationRequest}/refuser', [UserController::class, 'rejectRequest'])->name('users.registration-requests.reject');
     });
 });

@@ -8,6 +8,35 @@
         <p class="page-description">Gérez les accès et les rôles des personnes de votre exploitation.</p>
     </div>
 </div>
+<section class="panel mb-8 p-5 sm:p-6" aria-labelledby="registration-requests-title">
+    <div class="panel-header">
+        <div>
+            <h2 id="registration-requests-title">Demandes de création de compte</h2>
+            <p class="mb-0 mt-1 text-sm text-slate-500">Les demandes ci-dessous concernent votre exploitation. Les comptes approuvés reçoivent le rôle agent.</p>
+        </div>
+    </div>
+    @forelse ($registrationRequests as $registrationRequest)
+        <div class="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 py-4">
+            <div class="min-w-0">
+                <p class="mb-0 truncate font-semibold text-slate-900">{{ $registrationRequest->name }}</p>
+                <p class="mb-0 mt-1 truncate text-sm text-slate-500">{{ $registrationRequest->email }}</p>
+                <p class="mb-0 mt-1 text-xs text-slate-400">Reçue le {{ $registrationRequest->created_at->format('d/m/Y à H:i') }}</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <form method="post" action="{{ route('users.registration-requests.approve', $registrationRequest) }}">
+                    @csrf
+                    <button type="submit" class="button-secondary button-compact">Approuver</button>
+                </form>
+                <form method="post" action="{{ route('users.registration-requests.reject', $registrationRequest) }}">
+                    @csrf
+                    <button type="submit" class="button-danger button-compact">Refuser</button>
+                </form>
+            </div>
+        </div>
+    @empty
+        <p class="mb-0 border-t border-slate-100 pt-4 text-sm text-slate-500">Aucune demande en attente.</p>
+    @endforelse
+</section>
 <div class="table-wrap">
     <table>
         <thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Statut</th><th>Action</th></tr></thead>

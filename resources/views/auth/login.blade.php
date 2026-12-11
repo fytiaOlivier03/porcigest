@@ -40,6 +40,10 @@
                 </div>
             @endif
 
+            @if (session('status'))
+                <p class="ok" role="status">{{ session('status') }}</p>
+            @endif
+
             <div class="login-card">
                 <form method="post" action="{{ route('login.attempt') }}" class="space-y-5">
                     @csrf
@@ -60,6 +64,10 @@
                     </label>
                     <button type="submit" class="w-full">Se connecter</button>
                 </form>
+                <p class="mb-0 mt-5 border-t border-slate-100 pt-4 text-center text-sm">
+                    Pas encore de compte ?
+                    <a class="font-semibold text-brand-700 hover:text-brand-900" href="{{ route('register') }}">Créer un compte</a>
+                </p>
             </div>
             <p class="mt-6 text-center text-xs text-slate-500">PorciGest · Gestion claire, élevage maîtrisé.</p>
         </div>
