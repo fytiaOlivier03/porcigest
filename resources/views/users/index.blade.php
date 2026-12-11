@@ -28,7 +28,12 @@
     <label>Nom <input name="name" value="{{ old('name') }}" required></label>
     <label>E-mail <input type="email" name="email" value="{{ old('email') }}" required></label>
     <label>Rôle <select name="role">@foreach (App\Models\User::ROLES as $r) <option>{{ $r }}</option> @endforeach</select></label>
-    <label>Mot de passe <input type="password" name="password" required></label>
+    <label>Mot de passe
+        <div class="password-field">
+            <input id="new-user-password" type="password" name="password" required>
+            <x-password-visibility-toggle input-id="new-user-password" />
+        </div>
+    </label>
     <button>Créer</button>
 </form>
 @endsection

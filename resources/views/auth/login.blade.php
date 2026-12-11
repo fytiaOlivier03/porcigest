@@ -49,7 +49,10 @@
                     </label>
                     <label class="block">
                         Mot de passe
-                        <input type="password" name="password" required autocomplete="current-password">
+                        <div class="password-field">
+                            <input id="login-password" type="password" name="password" required autocomplete="current-password">
+                            <x-password-visibility-toggle input-id="login-password" />
+                        </div>
                     </label>
                     <label class="!flex items-center gap-2 font-normal">
                         <input class="mt-0 h-4 w-4" type="checkbox" name="remember" value="1">

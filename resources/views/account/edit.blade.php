@@ -11,7 +11,7 @@
 
 @if (! $profileAvailable)
     <div class="ko" role="alert">
-        Le service d’identité est temporairement indisponible. Votre téléphone n’a pas pu être chargé et les modifications sont désactivées. Réessayez plus tard.
+        Le service d’identité est temporairement indisponible. Vous pouvez modifier vos informations, mais elles ne seront enregistrées qu’après le rétablissement du service. Votre téléphone n’a pas pu être chargé.
     </div>
 @endif
 
@@ -20,47 +20,54 @@
         <div class="panel-header">
             <h2>Informations personnelles</h2>
         </div>
-        <form method="post" action="{{ route('account.update') }}" class="p-5 sm:p-6">
+        <form method="post" action="{{ route('account.update') }}" class="grid gap-5 p-5 sm:p-6">
             @csrf
             @method('PUT')
 
-            <fieldset @if (! $profileAvailable) disabled @endif class="m-0 grid gap-5 border-0 p-0">
-                <label>
-                    Nom complet
-                    <input type="text" name="name" value="{{ $profileAvailable ? old('name', $user->name) : $user->name }}" autocomplete="name" maxlength="100" required>
-                </label>
-                <label>
-                    Adresse e-mail
-                    <input type="email" name="email" value="{{ $profileAvailable ? old('email', $user->email) : $user->email }}" autocomplete="email" maxlength="150" required>
-                </label>
-                <label>
-                    Téléphone
-                    <input type="tel" name="phone" value="{{ $profileAvailable ? old('phone', $phone) : '' }}" autocomplete="tel" maxlength="32" @if (! $profileAvailable) placeholder="Indisponible" @endif>
-                </label>
+            <label>
+                Nom complet
+                <input type="text" name="name" value="{{ old('name', $user->name) }}" autocomplete="name" maxlength="100" required>
+            </label>
+            <label>
+                Adresse e-mail
+                <input type="email" name="email" value="{{ old('email', $user->email) }}" autocomplete="email" maxlength="150" required>
+            </label>
+            <label>
+                Téléphone
+                <input type="tel" name="phone" value="{{ old('phone', $phone) }}" autocomplete="tel" maxlength="32" @if (! $profileAvailable) placeholder="Indisponible" @endif>
+            </label>
 
-                <div class="border-t border-slate-100 pt-5">
-                    <h3 class="mb-1 mt-0 text-base font-semibold">Sécurité du compte</h3>
-                    <p class="mb-4 text-sm text-slate-500">Confirmez votre mot de passe actuel pour enregistrer ces changements. Laissez le nouveau mot de passe vide si vous ne souhaitez pas le modifier.</p>
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <label class="sm:col-span-2">
-                            Mot de passe actuel
-                            <input type="password" name="current_password" autocomplete="current-password" required>
-                        </label>
-                        <label>
-                            Nouveau mot de passe
-                            <input type="password" name="password" autocomplete="new-password" minlength="8">
-                        </label>
-                        <label>
-                            Confirmer le nouveau mot de passe
-                            <input type="password" name="password_confirmation" autocomplete="new-password" minlength="8">
-                        </label>
-                    </div>
+            <div class="border-t border-slate-100 pt-5">
+                <h3 class="mb-1 mt-0 text-base font-semibold">Sécurité du compte</h3>
+                <p class="mb-4 text-sm text-slate-500">Confirmez votre mot de passe actuel pour enregistrer ces changements. Laissez le nouveau mot de passe vide si vous ne souhaitez pas le modifier.</p>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <label class="sm:col-span-2">
+                        Mot de passe actuel
+                        <div class="password-field">
+                            <input id="account-current-password" type="password" name="current_password" autocomplete="current-password" required>
+                            <x-password-visibility-toggle input-id="account-current-password" />
+                        </div>
+                    </label>
+                    <label>
+                        Nouveau mot de passe
+                        <div class="password-field">
+                            <input id="account-new-password" type="password" name="password" autocomplete="new-password" minlength="8">
+                            <x-password-visibility-toggle input-id="account-new-password" />
+                        </div>
+                    </label>
+                    <label>
+                        Confirmer le nouveau mot de passe
+                        <div class="password-field">
+                            <input id="account-password-confirmation" type="password" name="password_confirmation" autocomplete="new-password" minlength="8">
+                            <x-password-visibility-toggle input-id="account-password-confirmation" />
+                        </div>
+                    </label>
                 </div>
+            </div>
 
-                <div class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-5">
-                    <button type="submit">Enregistrer les modifications</button>
-                </div>
-            </fieldset>
+            <div class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-5">
+                <button type="submit">Enregistrer les modifications</button>
+            </div>
         </form>
     </section>
 

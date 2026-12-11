@@ -90,6 +90,22 @@
         @apply text-slate-400;
     }
 
+    .password-field {
+        @apply relative mt-1.5;
+    }
+
+    .password-field input {
+        @apply mt-0 pr-12;
+    }
+
+    .password-toggle {
+        @apply absolute right-2 top-1/2 inline-flex h-9 w-9 min-h-0 -translate-y-1/2 items-center justify-center rounded-lg border-transparent bg-transparent p-0 text-slate-500 shadow-none transition hover:border-transparent hover:bg-slate-100 hover:text-slate-800;
+    }
+
+    .password-toggle:hover {
+        @apply border-transparent bg-slate-100 text-slate-800;
+    }
+
     label {
         @apply block text-sm font-semibold leading-6 text-slate-700;
     }
@@ -1105,6 +1121,15 @@ html.dark .account-menu-logout:hover {
     border-color: transparent;
     background-color: #3a1c24;
     color: #fecaca;
+}
+
+html.dark .password-toggle {
+    color: #94a3b8;
+}
+
+html.dark .password-toggle:hover {
+    background-color: var(--app-surface-raised);
+    color: #f8fafc;
 }
 
 html.dark .logout-dialog {

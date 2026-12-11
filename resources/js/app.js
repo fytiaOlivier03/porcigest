@@ -33,6 +33,37 @@ if (themeToggleButtons.length > 0) {
     });
 }
 
+document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+    const inputId = button.getAttribute('aria-controls');
+    const passwordInput = inputId ? document.getElementById(inputId) : null;
+
+    if (!(passwordInput instanceof HTMLInputElement)) {
+        return;
+    }
+
+    const label = button.querySelector('[data-password-toggle-label]');
+    const visibleIcon = button.querySelector('[data-password-icon="visible"]');
+    const hiddenIcon = button.querySelector('[data-password-icon="hidden"]');
+
+    if (!label || !visibleIcon || !hiddenIcon) {
+        return;
+    }
+
+    button.classList.remove('hidden');
+    button.addEventListener('click', () => {
+        const showPassword = passwordInput.type === 'password';
+        const buttonLabel = showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe';
+
+        passwordInput.type = showPassword ? 'text' : 'password';
+        button.setAttribute('aria-label', buttonLabel);
+        button.setAttribute('title', buttonLabel);
+        button.setAttribute('aria-pressed', String(showPassword));
+        label.textContent = buttonLabel;
+        visibleIcon.classList.toggle('hidden', showPassword);
+        hiddenIcon.classList.toggle('hidden', !showPassword);
+    });
+});
+
 const logoutDialog = document.querySelector('[data-logout-dialog]');
 
 if (logoutDialog instanceof HTMLDialogElement) {

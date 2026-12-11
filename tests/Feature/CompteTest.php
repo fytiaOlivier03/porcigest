@@ -29,6 +29,9 @@ class CompteTest extends TestCase
             ->assertOk()
             ->assertSeeText('Mon compte')
             ->assertSee('name="phone" value="+261340000000"', false)
+            ->assertSee('aria-controls="account-current-password"', false)
+            ->assertSee('aria-controls="account-new-password"', false)
+            ->assertSee('aria-controls="account-password-confirmation"', false)
             ->assertSeeText('agent')
             ->assertSeeText($f['e']->nom)
             ->assertSee('<dialog class="logout-dialog"', false)
@@ -40,7 +43,7 @@ class CompteTest extends TestCase
             && $request->hasHeader('X-Internal-Signature'));
     }
 
-    public function test_affiche_les_informations_locales_et_desactive_les_modifications_si_django_n_est_pas_configure(): void
+    public function test_la_page_de_compte_garde_les_champs_modifiables_si_django_n_est_pas_configure(): void
     {
         $f = $this->ferme();
         config([
@@ -53,18 +56,21 @@ class CompteTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSeeText('Le service d’identité est temporairement indisponible.')
-            ->assertSeeText($f['agent']->name);
+            ->assertSeeText('Vous pouvez modifier vos informations')
+            ->assertSeeText($f['agent']->name)
+            ->assertSee('name="name"', false)
+            ->assertSee('name="email"', false)
+            ->assertSee('name="phone"', false)
+            ->assertDontSee('disabled', false);
 
         $responseContent = $response->getContent();
-        $this->assertSame(1, preg_match('/<fieldset\s+disabled\b/', $responseContent));
-        $this->assertTrue(str_contains($response->getContent(), 'placeholder="Indisponible"'));
-        $this->assertTrue(str_contains($response->getContent(), 'name="phone" value=""'));
+        $this->assertTrue(str_contains($responseContent, 'placeholder="Indisponible"'));
+        $this->assertTrue(str_contains($responseContent, 'name="phone" value=""'));
 
         Http::assertNothingSent();
     }
 
-    public function test_affiche_les_informations_locales_et_desactive_les_modifications_si_django_est_indisponible(): void
+    public function test_la_page_de_compte_garde_les_champs_modifiables_si_django_est_indisponible(): void
     {
         $f = $this->ferme();
         $this->configurerDjango();
@@ -77,10 +83,14 @@ class CompteTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSeeText('Le service d’identité est temporairement indisponible.')
-            ->assertSeeText($f['agent']->name);
+            ->assertSeeText('Vous pouvez modifier vos informations')
+            ->assertSeeText($f['agent']->name)
+            ->assertSee('name="name"', false)
+            ->assertSee('name="email"', false)
+            ->assertSee('name="phone"', false)
+            ->assertDontSee('disabled', false);
 
-        $this->assertSame(1, preg_match('/<fieldset\s+disabled\b/', $response->getContent()));
+        $responseContent = $response->getContent();
         $this->assertTrue(str_contains($response->getContent(), 'placeholder="Indisponible"'));
         $this->assertTrue(str_contains($response->getContent(), 'name="phone" value=""'));
 
